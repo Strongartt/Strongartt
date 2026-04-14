@@ -1,0 +1,42 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [staging]
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Frontend install
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        working-directory: frontend
+        run: npm install
+
+      - name: Frontend build
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        working-directory: frontend
+        run: npm run build
+
+      - name: Backend restore
+        if: ${{ hashFiles('backend/Thesis.sln') != '' }}
+        working-directory: backend
+        run: dotnet restore Thesis.sln
+
+      - name: Backend build
+        if: ${{ hashFiles('backend/Thesis.sln') != '' }}
+        working-directory: backend
+        run: dotnet build Thesis.sln --configuration Release --no-restore
+
+      - name: Deploy placeholder
+        run: echo "Add your staging deploy command here (Azure, AWS, Render, etc.)"
